@@ -74,7 +74,6 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
           },
           "downloadUrl": "https://treeline.money/download",
           "screenshot": "https://treeline.money/screenshots/net-worth-light.webp",
-          "softwareVersion": "beta",
           "author": {
             "@id": "https://treeline.money/#organization"
           }
@@ -119,9 +118,6 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
         <div class="hidden md:flex items-center gap-6 text-sm">
           <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Plugins</a>
-          <a href="/integrations" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Bank Sync</a>
-          <a href="/pricing" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Pricing</a>
-          <a href="/blog" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Blog</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Docs</a>
           <a href="/download" class="px-3 py-1.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors">Download</a>
           <button
@@ -172,9 +168,6 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
         <div class="max-w-4xl mx-auto px-6 py-4 flex flex-col gap-4">
           <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Plugins</a>
-          <a href="/integrations" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Bank Sync</a>
-          <a href="/pricing" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Pricing</a>
-          <a href="/blog" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Blog</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Docs</a>
           <a href="/download" class="px-4 py-2.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors text-center">Download</a>
         </div>
@@ -193,8 +186,11 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
               Made with 🌲 by <a href="https://substack.com/@schrag" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] underline underline-offset-2" target="_blank" rel="noopener noreferrer">Zack Schrag</a>
             </p>
           </div>
-          <div class="flex items-center gap-6 text-sm">
-            <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Docs</a>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <a href="/pricing" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Pricing</a>
+            <a href="/integrations" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Bank sync</a>
+            <a href="/blog" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Blog</a>
+            <a href="/privacy" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Privacy</a>
             <a href="https://github.com/treeline-money/treeline" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">GitHub</a>
             <a href="https://discord.gg/EcNvBnSft5" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Discord</a>
           </div>
