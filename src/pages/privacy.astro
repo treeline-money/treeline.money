@@ -42,12 +42,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <h2 class="text-xl font-semibold mb-3">Update checks</h2>
         <p class="text-[var(--color-text-muted)] leading-relaxed mb-4">
           The app, the command line and hubs check for new versions by downloading a small file from GitHub:
-          the app each time it opens, the command line and hubs once a day. The request says nothing about you
-          or your data. Like any website, GitHub sees the IP address it came from. We don't.
+          the app when it opens and every 24 hours after that, the command line and hubs once a day. The request
+          says nothing about you or your data. Like any website, GitHub sees the IP address it came from. We don't.
         </p>
         <p class="text-[var(--color-text-muted)] leading-relaxed">
           GitHub shows everyone how many times each file was downloaded. We use those totals to get a rough idea
-          of how many people use Treeline. To turn update checks off, set <code>TREELINE_DISABLE_UPDATE_CHECKS=1</code>.
+          of how many people use Treeline. You can turn update checks off in the app under Settings &gt; About, and
+          everywhere else by setting <code>TREELINE_DISABLE_UPDATE_CHECKS=1</code>.
         </p>
       </section>
 
