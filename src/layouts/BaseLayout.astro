@@ -8,6 +8,16 @@ interface Props {
 }
 
 const { title, description = "Free, open source personal finance app. We never see your data — no cloud, no subscriptions. Import from any bank, track budgets, set goals, and query everything with SQL.", ogType = "website" } = Astro.props;
+
+// Everything that isn't in the top bar itself
+const more = [
+  ["/pricing", "Pricing"],
+  ["/integrations", "Bank sync"],
+  ["/blog", "Blog"],
+  ["https://github.com/treeline-money/treeline", "GitHub"],
+  ["https://discord.gg/EcNvBnSft5", "Discord"],
+];
+
 const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
 ---
 
@@ -119,6 +129,15 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
           <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Plugins</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Docs</a>
+          <details class="more">
+            <summary class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
+              More
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>
+            </summary>
+            <div class="more-links">
+              {more.map(([href, label]) => <a href={href}>{label}</a>)}
+            </div>
+          </details>
           <a href="/download" class="px-3 py-1.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors">Download</a>
           <button
             id="theme-toggle"
@@ -169,6 +188,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
           <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Plugins</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Docs</a>
+          {more.map(([href, label]) => <a href={href} class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">{label}</a>)}
           <a href="/download" class="px-4 py-2.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors text-center">Download</a>
         </div>
       </div>
@@ -226,7 +246,53 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
   }
 
   .mobile-menu.open {
-    max-height: 300px;
+    max-height: 40rem;
+  }
+
+  /* "More" dropdown */
+  .more {
+    position: relative;
+  }
+
+  .more summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more summary svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .more-links {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: -0.75rem;
+    display: grid;
+    min-width: 10rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.35);
+  }
+
+  .more-links a {
+    padding: 0.4rem 0.625rem;
+    border-radius: 5px;
+    color: var(--color-text);
+  }
+
+  .more-links a:hover {
+    background: var(--color-bg-secondary);
+    color: var(--color-text);
   }
 
   /* Mobile menu toggle icons */
@@ -270,6 +336,18 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
   toggleMobile?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  // Close the "More" dropdown on an outside click or Escape
+  const moreMenu = document.querySelector<HTMLDetailsElement>('.more');
+  document.addEventListener('click', (e) => {
+    if (moreMenu?.open && !moreMenu.contains(e.target as Node)) moreMenu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && moreMenu?.open) {
+      moreMenu.open = false;
+      moreMenu.querySelector('summary')?.focus();
+    }
   });
 
   // Mobile menu toggle

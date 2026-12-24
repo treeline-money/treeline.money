@@ -9,6 +9,7 @@ const local = [
   ["Codex", "codex"],
   ["Cursor", "cursor"],
   ["VS Code", "vs-code"],
+  ["Hermes", "hermes"],
   ["OpenClaw", "openclaw"],
 ];
 const remote = [
@@ -16,12 +17,13 @@ const remote = [
   ["ChatGPT", "chatgpt"],
   ["Gemini", "gemini"],
   ["Muse", "muse"],
+  ["Grok Bot", "grok-bot"],
 ];
 ---
 
 <BaseLayout
   title="Connect your AI - Treeline"
-  description="How to connect Claude, ChatGPT, Gemini, Muse, Claude Code, Codex, Cursor, and others to your finances in Treeline."
+  description="How to connect Claude, ChatGPT, Gemini, Muse, Grok Bot, Hermes, Claude Code, Codex, Cursor, and others to your finances in Treeline."
 >
   <div class="page">
     <header>
@@ -97,6 +99,14 @@ const remote = [
             <strong>Command (stdio)</strong> and enter:
           </p>
           <pre><code>tl mcp</code></pre>
+        </div>
+      </article>
+
+      <article id="hermes">
+        <h3>Hermes</h3>
+        <div>
+          <p>Run this once, on the computer Hermes runs on:</p>
+          <pre><code>hermes mcp add treeline --command tl --args mcp</code></pre>
         </div>
       </article>
 
@@ -176,6 +186,18 @@ const remote = [
         <div>
           <p>Just ask it:</p>
           <blockquote>Connect to my Treeline hub at {hub}</blockquote>
+        </div>
+      </article>
+
+      <article id="grok-bot">
+        <h3>Grok Bot</h3>
+        <div>
+          <ol>
+            <li>In the desktop app, open <strong>Connect apps</strong> and choose <strong>Add a custom connector</strong>.</li>
+            <li>Name it Treeline and pick <strong>Remote HTTPS</strong>.</li>
+            <li>Paste your hub's address as the server URL and choose <strong>Add plugin</strong>.</li>
+          </ol>
+          <p class="fine">Included on Premium, Super, and Ultra plans.</p>
         </div>
       </article>
 
