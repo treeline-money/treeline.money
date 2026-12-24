@@ -6,7 +6,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="max-w-3xl mx-auto px-6 py-12">
     <header class="mb-12">
       <h1 class="text-3xl font-semibold mb-4">Privacy Policy</h1>
-      <p class="text-sm text-[var(--color-text-muted)]">Last updated: March 12, 2026</p>
+      <p class="text-sm text-[var(--color-text-muted)]">Last updated: December 24, 2026</p>
     </header>
 
     <div class="prose">
@@ -33,8 +33,21 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <section class="mb-10">
         <h2 class="text-xl font-semibold mb-3">Data collection</h2>
         <p class="text-[var(--color-text-muted)] leading-relaxed">
-          Treeline does not collect telemetry, analytics, or usage data. There are no tracking pixels,
-          no crash reporters, and no phone-home behavior. The app works entirely offline after installation.
+          Treeline does not collect telemetry, analytics, or usage data. There are no tracking pixels
+          and no crash reporters. Unless you connect a bank or a hub, the app works offline after installation.
+        </p>
+      </section>
+
+      <section class="mb-10">
+        <h2 class="text-xl font-semibold mb-3">Update checks</h2>
+        <p class="text-[var(--color-text-muted)] leading-relaxed mb-4">
+          The app, the command line and hubs check for new versions by downloading a small file from GitHub:
+          the app each time it opens, the command line and hubs once a day. The request says nothing about you
+          or your data. Like any website, GitHub sees the IP address it came from. We don't.
+        </p>
+        <p class="text-[var(--color-text-muted)] leading-relaxed">
+          GitHub shows everyone how many times each file was downloaded. We use those totals to get a rough idea
+          of how many people use Treeline. To turn update checks off, set <code>TREELINE_DISABLE_UPDATE_CHECKS=1</code>.
         </p>
       </section>
 
