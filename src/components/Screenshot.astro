@@ -1,6 +1,7 @@
 ---
 /**
- * App screenshot with light and dark versions. Links to the full-size image.
+ * App screenshot with light and dark versions. Clicking it opens the full window
+ * in a popup (see Lightbox.astro).
  *
  * Files live in public/screenshots:
  *   {name}-{light|dark}.webp        the whole window
@@ -24,7 +25,7 @@ const { name, alt, crop = false, eager = false, height = 811 } = Astro.props;
   const full = `/screenshots/${name}-${theme}.webp`;
   const cropped = `/screenshots/${name}-${theme}-crop.webp`;
   return (
-    <a href={full} class={`img-${theme}`}>
+    <a href={full} class={`img-${theme}`} data-lightbox>
       <picture>
         {!crop && <source media="(max-width: 640px)" srcset={cropped} />}
         <img
@@ -40,6 +41,10 @@ const { name, alt, crop = false, eager = false, height = 811 } = Astro.props;
 })}
 
 <style>
+  a {
+    cursor: zoom-in;
+  }
+
   img {
     display: block;
     width: 100%;
