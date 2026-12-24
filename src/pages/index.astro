@@ -1,963 +1,429 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ThemedImage from "../components/ThemedImage.astro";
-import { plugins } from "../data/plugins";
+import Screenshot from "../components/Screenshot.astro";
+import Chat from "../components/Chat.astro";
+
+const local = [
+  ["Claude Desktop", "claude-desktop"],
+  ["Claude Code", "claude-code"],
+  ["Codex", "codex"],
+  ["Cursor", "cursor"],
+  ["VS Code", "vs-code"],
+  ["Hermes", "hermes"],
+];
+const remote = [
+  ["Claude", "claude"],
+  ["ChatGPT", "chatgpt"],
+  ["Gemini", "gemini"],
+  ["Muse", "muse"],
+  ["Grok Bot", "grok-bot"],
+];
+
+const python = `import duckdb
+
+db = duckdb.connect("treeline.duckdb", read_only=True)
+db.sql("""
+    SELECT sum(balance) AS net_worth
+    FROM (SELECT arg_max(balance, snapshot_time) AS balance
+          FROM balance_snapshots
+          GROUP BY account_id)
+""")`;
+const output = `┌───────────────┐
+│   net_worth   │
+├───────────────┤
+│     159780.60 │
+└───────────────┘`;
 ---
 
-<BaseLayout title="Treeline — Open Source Personal Finance App">
-  <!-- Hero -->
-  <section class="hero max-w-3xl mx-auto px-6 pt-16 sm:pt-24 pb-16">
-    <div class="flex items-center gap-4 mb-6">
-      <!-- Light theme logo -->
-      <svg class="hero-logo logo-light" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M32 12 L20 35 L35 40 L44 35 Z" fill="#f5f5f4"/>
-        <path d="M20 35 L35 40 L44 35 L54 52 L10 52 Z" fill="#4a8a63"/>
-        <path d="M32 12 L54 52 L10 52 Z" stroke="#4a8a63" stroke-width="2.5" fill="none"/>
-      </svg>
-      <!-- Dark theme logo -->
-      <svg class="hero-logo logo-dark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M32 12 L20 35 L35 40 L44 35 Z" fill="#ffffff"/>
-        <path d="M20 35 L35 40 L44 35 L54 52 L10 52 Z" fill="#6aaa83"/>
-        <path d="M32 12 L54 52 L10 52 Z" stroke="#6aaa83" stroke-width="2.5" fill="none"/>
-      </svg>
-      <h1 class="text-4xl sm:text-5xl font-semibold">treeline</h1>
-    </div>
-    <p class="tagline text-2xl sm:text-3xl text-[var(--color-text)] font-medium mb-4">
-      Personal finance you can build on.
-    </p>
-    <p class="text-lg text-[var(--color-text-muted)] mb-6">
-      An open source finance app and local DuckDB database. For you and your AI agent.
-    </p>
+<BaseLayout
+  title="Treeline — Open Source Personal Finance App"
+  description="An open source personal finance app that keeps your accounts, transactions, and investments in one file on your computer. Use the app, ask Claude or ChatGPT about it, or build on it."
+>
+  <div class="home">
+    <header>
+      <h1>Personal finance you can build on.</h1>
+      <p class="lede">
+        Treeline brings in your accounts, transactions, and investments and keeps them in one file on your computer.
+        Look at it in the app, ask your AI about it, or make something of your own.
+      </p>
+      <div class="actions">
+        <a href="/download" class="button px-5">Download</a>
+        <a href="/agents">Connect your AI</a>
+        <span class="note">Free and open source, for Mac, Windows, and Linux</span>
+      </div>
+    </header>
 
-    <div class="flex flex-wrap items-center gap-4 mb-4">
-      <a
-        href="/download"
-        class="px-5 py-2.5 bg-[var(--color-accent)] text-white font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors"
-      >
-        Download
-      </a>
-      <a
-        href="https://discord.gg/EcNvBnSft5"
-        class="px-5 py-2.5 border border-[var(--color-border)] text-[var(--color-text)] font-medium rounded-md hover:border-[var(--color-text-muted)] transition-colors"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Join Discord
-      </a>
-    </div>
-
-    <a href="/blog/manifesto" class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Why I built this →</a>
-
-    <!-- Scroll indicator - fades out once user scrolls -->
-    <div class="scroll-indicator" id="scroll-indicator">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M7 10l5 5 5-5"/>
-      </svg>
-    </div>
-  </section>
-
-  <script>
-    // Hide scroll indicator after user scrolls
-    const indicator = document.getElementById('scroll-indicator');
-    let hidden = false;
-
-    window.addEventListener('scroll', () => {
-      if (!hidden && window.scrollY > 50) {
-        hidden = true;
-        indicator?.style.setProperty('opacity', '0');
-      }
-    }, { passive: true });
-  </script>
-
-  <!-- For your agent / For you — side by side -->
-  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)]" id="ai-agents">
-    <div class="max-w-4xl mx-auto px-6 py-20">
-      <div class="two-col">
-        <!-- For your agent -->
-        <div>
-          <h2 class="text-xl font-semibold mb-4">For your agent</h2>
-          <p class="text-[var(--color-text-muted)] mb-6">
-            We never see your data — it lives on your machine, which means your AI agent gets direct, unrestricted,
-            instant access to it. No API keys, no rate limits, no latency.
+    <figure class="hero">
+      <Screenshot
+        name="net-worth"
+        alt="Net worth in the Treeline app: $159,780.60, up $48,937.70 over the past year"
+        eager
+      />
+      <div class="over">
+        <Chat ask="How did I do this year?">
+          <p>
+            You're up <strong>$48,937.70</strong>, to <strong>$159,780.60</strong>. Most of that is retirement
+            (+$27.6K), then investments (+$11.9K) and your emergency fund (+$9.0K).
           </p>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a href="/agents" class="text-[var(--color-accent)] font-medium">
-              View agents →
-            </a>
-            <a href="https://docs.treeline.money" class="text-[var(--color-accent)] font-medium">
-              Read the docs →
-            </a>
-          </div>
-        </div>
-
-        <!-- For you -->
-        <div>
-          <h2 class="text-xl font-semibold mb-4">For you</h2>
-          <p class="text-[var(--color-text-muted)] mb-6">
-            A desktop app for Mac, Windows, and Linux. Connect your bank, tag transactions, track budgets,
-            and see everything in an interface you control.
-          </p>
-          <a href="/download" class="text-[var(--color-accent)] font-medium text-sm">
-            Download →
-          </a>
-        </div>
+          <p>Your credit cards are $283 higher than a year ago.</p>
+        </Chat>
       </div>
-    </div>
-  </section>
+      <figcaption>The app and Claude agree because they're reading the same file. Shown with sample data.</figcaption>
+    </figure>
 
-  <!-- The app -->
-  <section class="border-t border-[var(--color-border)]">
-    <div class="max-w-5xl mx-auto px-6 pt-20 pb-16">
-      <button class="screenshot-btn" data-light="/screenshots/accounts-light.png" data-dark="/screenshots/accounts-dark.png" aria-label="View screenshot full size">
-        <ThemedImage
-          light="/screenshots/accounts-light.png"
-          dark="/screenshots/accounts-dark.png"
-          alt="Treeline accounts view showing account balances"
-          class="rounded-lg border border-[var(--color-border)] shadow-lg"
-        />
-        <span class="screenshot-hint">Tap to expand</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- Transactions -->
-  <section class="max-w-5xl mx-auto px-6 pb-20">
-    <h2 class="text-xl font-semibold mb-4 text-center">Smart transaction management</h2>
-    <p class="text-[var(--color-text-muted)] text-center mb-8 max-w-2xl mx-auto">
-      Tag transactions with a keystroke. Set up rules to categorize automatically.
-      Split transactions, hide duplicates, search across everything.
-    </p>
-    <div class="screenshots-stack">
-      <!-- Transactions video -->
-      <button class="screenshot-btn video-btn" data-video-light="/screenshots/transactions-light.mov" data-video-dark="/screenshots/transactions-dark.mov" aria-label="View video full size">
-        <div class="screenshot-video-wrapper">
-          <video
-            class="screenshot-video video-light"
-            autoplay
-            loop
-            muted
-            playsinline
-          >
-            <source src="/screenshots/transactions-light.mov" type="video/mp4" />
-          </video>
-          <video
-            class="screenshot-video video-dark"
-            autoplay
-            loop
-            muted
-            playsinline
-          >
-            <source src="/screenshots/transactions-dark.mov" type="video/mp4" />
-          </video>
-        </div>
-        <span class="screenshot-hint">Tap to expand</span>
-      </button>
-      <!-- Rules screenshot -->
-      <button class="screenshot-btn" data-light="/screenshots/rules-light.png" data-dark="/screenshots/rules-dark.png" aria-label="View screenshot full size">
-        <ThemedImage
-          light="/screenshots/rules-light.png"
-          dark="/screenshots/rules-dark.png"
-          alt="Treeline tagging rules modal"
-          class="rounded-lg shadow-sm"
-        />
-        <span class="screenshot-hint">Tap to expand</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- What you get -->
-  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
-    <div class="max-w-3xl mx-auto px-6 py-20">
-      <h2 class="text-xl font-semibold mb-8">What you get</h2>
-
-      <ul class="space-y-4 text-[var(--color-text-muted)]">
-        <li><a href="https://github.com/treeline-money/treeline" target="_blank" rel="noopener noreferrer" class="text-[var(--color-accent)] hover:underline">Open source</a> code you can inspect and audit</li>
-        <li>Your data in a local DuckDB database — we never see it</li>
-        <li>Bank sync via <a href="https://beta-bridge.simplefin.org/" target="_blank" rel="noopener noreferrer" class="text-[var(--color-accent)] hover:underline">SimpleFIN</a> or <a href="https://www.lunchflow.app/?atp=treeline" target="_blank" rel="noopener noreferrer" class="text-[var(--color-accent)] hover:underline">Lunch Flow</a>, or CSV import</li>
-        <li>A plugin system for extending functionality</li>
-        <li>Optional database encryption</li>
-        <li>No account required, no subscription</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- How your agent works -->
-  <section class="border-t border-[var(--color-border)]" id="how-agent-works">
-    <div class="max-w-4xl mx-auto px-6 py-20">
-      <h2 class="text-xl font-semibold mb-4">How your agent works</h2>
-      <p class="text-[var(--color-text-muted)] mb-8">
-        Your agent talks to Treeline through the CLI or MCP server. It runs queries, syncs accounts,
-        tags transactions, and manages budgets — all locally, all instantly.
-      </p>
-
-      <!-- Terminal example -->
-      <div class="agent-terminal">
-        <div class="terminal-header">
-          <div class="terminal-dots">
-            <span class="terminal-dot"></span>
-            <span class="terminal-dot"></span>
-            <span class="terminal-dot"></span>
-          </div>
-        </div>
-        <div class="terminal-body">
-          <div class="terminal-line terminal-prompt">How much did I spend on groceries last month?</div>
-          <div class="terminal-line terminal-command">tl query "SELECT SUM(-amount) as total FROM transactions WHERE tags LIKE '%groceries%' AND transaction_date >= '2026-02-01'" --json</div>
-          <div class="terminal-line terminal-output">{'{"total": 847.23}'}</div>
-          <div class="terminal-line terminal-response">$847.23 — up 12% from January. Your budget was $800. Want me to look at what's driving the increase?</div>
-        </div>
+    <section class="split" id="ai-agents">
+      <div>
+        <h2>Works with the AI you already use</h2>
+        <p>
+          Treeline doesn't come with a chatbot. You connect your own, and it can do more than answer questions:
+          tag things, fix a mistake, pull in the latest from your bank.
+        </p>
+        <h3>On your computer</h3>
+        <ul class="names">
+          {local.map(([name, id]) => <li><a href={`/agents#${id}`}>{name}</a></li>)}
+        </ul>
+        <h3>On your phone or the web, through a hub you run</h3>
+        <ul class="names">
+          {remote.map(([name, id]) => <li><a href={`/agents#${id}`}>{name}</a></li>)}
+        </ul>
       </div>
-
-      <!-- Agent feature points -->
-      <ul class="agent-features">
-        <li>
-          <strong>Full SQL access via CLI</strong>
-          <span class="text-[var(--color-text-muted)]"> — query anything with <code>tl query</code></span>
-        </li>
-        <li>
-          <strong>Structured JSON output</strong>
-          <span class="text-[var(--color-text-muted)]"> — every query returns machine-readable data with <code>--json</code></span>
-        </li>
-        <li>
-          <strong>Works with any AI agent</strong>
-          <span class="text-[var(--color-text-muted)]"> — <a href="/agents" class="text-[var(--color-accent)]">Claude Desktop, Claude Code, Gemini CLI, OpenClaw, and any MCP client</a></span>
-        </li>
-        <li>
-          <strong>Zero-latency local access</strong>
-          <span class="text-[var(--color-text-muted)]"> — your agent reads a local DuckDB file, not a remote API</span>
-        </li>
-      </ul>
-
-      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-        <a href="/download" class="text-[var(--color-accent)] font-medium">
-          Get started →
-        </a>
-        <a href="/agents" class="text-[var(--color-accent)] font-medium">
-          View all agents →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Plugins -->
-  <section class="border-t border-[var(--color-border)]" id="plugins">
-    <div class="max-w-4xl mx-auto px-6 py-20">
-      <h2 class="text-xl font-semibold mb-4">Plugins</h2>
-      <p class="text-[var(--color-text-muted)] mb-8">
-        Extend Treeline with plugins. Add budgeting, subscription tracking, savings
-        goals, cash flow projections, and more. Or build exactly what you need—the
-        SDK gives you full access to your data.
-      </p>
-
-      <!-- Plugin Grid -->
-      <div class="plugins-grid">
-        {plugins.map(plugin => (
-          plugin.status === 'coming-soon' ? (
-            <div class="plugin-card coming-soon">
-              <div class="plugin-card-header">
-                <h3 class="plugin-card-title">{plugin.name}</h3>
-                <span class="coming-soon-badge">Soon</span>
-              </div>
-              <p class="plugin-card-description">{plugin.description}</p>
-            </div>
-          ) : (
-            <a href={`/plugins/${plugin.id}`} class="plugin-card">
-              <h3 class="plugin-card-title">{plugin.name}</h3>
-              <p class="plugin-card-description">{plugin.description}</p>
-            </a>
-          )
-        ))}
-      </div>
-
-      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-        <a href="/plugins" class="text-[var(--color-accent)] font-medium">
-          Browse all plugins →
-        </a>
-        <span class="text-[var(--color-text-muted)]">
-          or
-          <a href="https://github.com/treeline-money/treeline" class="text-[var(--color-accent)]" target="_blank" rel="noopener noreferrer">
-            build your own
-          </a>
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Go deeper: SQL -->
-  <section class="border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
-    <div class="max-w-4xl mx-auto px-6 py-20">
-      <h2 class="text-xl font-semibold mb-4">Go deeper</h2>
-      <p class="text-[var(--color-text-muted)] mb-8">
-        Your data is a standard DuckDB file. Query it from the built-in SQL editor,
-        the terminal, a Jupyter notebook, or any tool that speaks SQL.
-        Or let your AI agent write the queries for you.
-      </p>
-      <div class="query-example">
-        <div class="query-code">
-          <pre><code><span class="sql-keyword">SELECT</span>
-  <span class="sql-func">dayname</span>(transaction_date) <span class="sql-keyword">AS</span> day,
-  <span class="sql-func">COUNT</span>(*) <span class="sql-keyword">AS</span> transactions,
-  <span class="sql-func">SUM</span>(-amount) <span class="sql-keyword">AS</span> total_spent
-<span class="sql-keyword">FROM</span> transactions
-<span class="sql-keyword">WHERE</span> amount &lt; 0
-<span class="sql-keyword">GROUP BY</span> <span class="sql-func">dayofweek</span>(transaction_date), day
-<span class="sql-keyword">ORDER BY</span> <span class="sql-func">dayofweek</span>(transaction_date)</code></pre>
-        </div>
-        <div class="query-results">
+      <div class="stack" id="how-agent-works">
+        <Chat ask="Tag whatever I haven't gotten to">
+          <p>Three were untagged. I matched how you've tagged these places before:</p>
           <table>
-            <thead>
-              <tr>
-                <th>day</th>
-                <th>transactions</th>
-                <th>total_spent</th>
-              </tr>
-            </thead>
             <tbody>
-              <tr><td>Sunday</td><td>47</td><td>$312.84</td></tr>
-              <tr><td>Monday</td><td>89</td><td>$567.23</td></tr>
-              <tr><td>Tuesday</td><td>72</td><td>$445.91</td></tr>
-              <tr><td>Wednesday</td><td>68</td><td>$398.45</td></tr>
-              <tr><td>Thursday</td><td>81</td><td>$523.67</td></tr>
-              <tr><td>Friday</td><td>124</td><td>$891.32</td></tr>
-              <tr><td>Saturday</td><td>95</td><td>$634.18</td></tr>
+              <tr><td>Sweetgreen, $12.96</td><td>dining, food</td></tr>
+              <tr><td>Philz Coffee, $6.54</td><td>coffee, food</td></tr>
+              <tr><td>Trader Joe's, $76.25</td><td>groceries, food</td></tr>
             </tbody>
           </table>
+        </Chat>
+        <Screenshot
+          crop
+          name="transactions"
+          height={441}
+          alt="The transactions list in the Treeline app. Sweetgreen, Philz Coffee, and Trader Joe's are at the top with their new tags."
+        />
+      </div>
+    </section>
+
+    <section class="split" id="plugins">
+      <div>
+        <h2>Add only what you need</h2>
+        <p>
+          The budget is a plugin. So are net worth, savings goals, subscriptions, cash flow, and emergency fund.
+          Install the ones you'll use and skip the rest.
+        </p>
+        <p>
+          If you want something nobody has made yet, you can make it with the same tools. Write it yourself, or
+          describe it to a coding agent like Claude Code.
+        </p>
+        <p class="links">
+          <a href="/plugins">See the plugins</a>
+          <a href="https://docs.treeline.money/plugins/creating-plugins/">Make your own</a>
+        </p>
+      </div>
+      <div>
+        <Screenshot
+          crop
+          name="budget"
+          alt="The budget plugin in Treeline, comparing planned and actual spending by category"
+        />
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>It's just a file</h2>
+        <p>
+          You don't need Treeline to read your own data. It's a regular DuckDB database, so Python, R, or a notebook
+          can open it directly.
+        </p>
+        <p>
+          Copy it, back it up, encrypt it, or move it to another computer. If you stop using Treeline, you still have
+          everything.
+        </p>
+        <p class="links">
+          <a href="https://docs.treeline.money/reference/database-schema/">What's in the file</a>
+        </p>
+      </div>
+      <div class="code">
+        <pre><code>{python}</code></pre>
+        <pre class="out"><code>{output}</code></pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>FAQ</h2>
+      <dl>
+        <div>
+          <dt>What does it cost?</dt>
+          <dd>
+            Treeline is free. If you want your banks to sync on their own, that runs through
+            <a href="/integrations">SimpleFIN or Lunch Flow</a>, from about $1.50 a month. Importing CSV files costs
+            nothing.
+          </dd>
         </div>
+        <div>
+          <dt>Will it work with my bank?</dt>
+          <dd>
+            SimpleFIN covers most banks in the US and Canada. Lunch Flow also covers the UK, EU, Brazil, and parts of
+            Asia. For anything else, use a CSV.
+          </dd>
+        </div>
+        <div>
+          <dt>What does the AI see?</dt>
+          <dd>
+            Whatever it looks up to answer you. With Claude that goes to Anthropic, with ChatGPT it goes to OpenAI. If
+            you'd rather it went nowhere, use a local model or skip the AI.
+          </dd>
+        </div>
+        <div>
+          <dt>Can I use it on my phone?</dt>
+          <dd>
+            There's no phone app. You can ask your AI from your phone if you run a
+            <a href="https://docs.treeline.money/remote-access/">hub</a>, which is your own copy of Treeline on a
+            server.
+          </dd>
+        </div>
+        <div>
+          <dt>Do I need an account?</dt>
+          <dd>No. There's nothing to sign up for, and your data is never sent to Treeline.</dd>
+        </div>
+        <div>
+          <dt>Is it maintained?</dt>
+          <dd>
+            Yes, as a side project. There's no roadmap or support team. Report bugs on
+            <a href="https://github.com/treeline-money/treeline/issues">GitHub</a> or ask on
+            <a href="https://discord.gg/EcNvBnSft5">Discord</a>.
+          </dd>
+        </div>
+      </dl>
+      <div class="actions end">
+        <a href="/download" class="button px-5">Download</a>
+        <a href="/blog/manifesto">Why I built this</a>
       </div>
-      <div class="mt-6 text-sm">
-        <a href="https://docs.treeline.money" class="text-[var(--color-accent)] font-medium">
-          Read the documentation →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Get treeline -->
-  <section class="border-t border-[var(--color-border)]">
-    <div class="max-w-3xl mx-auto px-6 py-20">
-      <h2 class="text-xl font-semibold mb-4">Get treeline</h2>
-      <p class="text-[var(--color-text-muted)] mb-8">
-        treeline is in beta. Download the app and join Discord to share feedback.
-      </p>
-      <div class="flex flex-wrap gap-4">
-        <a
-          href="/download"
-          class="px-5 py-2.5 bg-[var(--color-accent)] text-white font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors"
-        >
-          Download
-        </a>
-        <a
-          href="https://discord.gg/EcNvBnSft5"
-          class="px-5 py-2.5 border border-[var(--color-border)] text-[var(--color-text)] font-medium rounded-md hover:border-[var(--color-text-muted)] transition-colors"
-        >
-          Join Discord
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Lightbox for screenshots and videos -->
-  <div id="screenshot-lightbox" class="lightbox" aria-hidden="true">
-    <button class="lightbox-close" aria-label="Close">&times;</button>
-    <img class="lightbox-img" src="" alt="Screenshot expanded view" />
-    <video class="lightbox-video" autoplay loop muted playsinline>
-      <source src="" type="video/mp4" />
-    </video>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
-  .hero {
-    min-height: calc(100vh - 80px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
+  .home {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
   }
 
-  .hero-logo {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
+  header {
+    padding: 3.5rem 0 3rem;
   }
 
-  @media (min-width: 640px) {
-    .hero-logo {
-      width: 72px;
-      height: 72px;
-    }
+  h1 {
+    font-size: clamp(2.5rem, 5.4vw, 3.875rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
-  .tagline {
-    letter-spacing: -0.02em;
-  }
-
-  .scroll-indicator {
-    position: absolute;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%);
+  .lede {
+    max-width: 45rem;
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    text-wrap: pretty;
     color: var(--color-text-muted);
-    opacity: 0.4;
-    transition: opacity 0.4s ease;
-    animation: gentle-bounce 3s ease-in-out infinite;
   }
 
-  @keyframes gentle-bounce {
-    0%, 100% {
-      transform: translateX(-50%) translateY(0);
-    }
-    50% {
-      transform: translateX(-50%) translateY(6px);
-    }
-  }
-
-  /* Two-column layout */
-  .two-col {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3rem;
-  }
-
-  @media (min-width: 768px) {
-    .two-col {
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-    }
-  }
-
-  /* Agent terminal */
-  .agent-terminal {
-    background: #1a1a2e;
-    border-radius: 12px;
-    overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.875rem;
-    line-height: 1.7;
-    margin-bottom: 2rem;
-  }
-
-  .terminal-header {
-    padding: 0.75rem 1rem;
-    background: #16162a;
+  .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.75rem;
   }
 
-  .terminal-dots {
-    display: flex;
-    gap: 6px;
+  .actions.end {
+    margin-top: 3.5rem;
   }
 
-  .terminal-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #3a3a5c;
-  }
-
-  .terminal-body {
-    padding: 1.25rem 1.5rem;
-  }
-
-  .terminal-line {
-    margin-bottom: 0.75rem;
-  }
-
-  .terminal-line:last-child {
-    margin-bottom: 0;
-  }
-
-  .terminal-prompt {
-    color: #8b8ba7;
-  }
-
-  .terminal-prompt::before {
-    content: "> ";
-    color: #6aaa83;
-  }
-
-  .terminal-command {
-    color: #e2e2f0;
-    padding-left: 1rem;
-    word-break: break-all;
-  }
-
-  .terminal-output {
-    color: #6aaa83;
-    padding-left: 1rem;
-  }
-
-  .terminal-response {
-    color: #8b8ba7;
-    border-top: 1px solid #2a2a45;
-    padding-top: 0.75rem;
-    margin-top: 0.75rem;
-  }
-
-  /* Agent features */
-  .agent-features {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .agent-features li {
+  .note {
     font-size: 0.9375rem;
+    color: var(--color-text-muted);
   }
 
-  .agent-features code {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.8125rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    padding: 0.125rem 0.375rem;
+  .button {
+    padding-block: 0.625rem;
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 500;
+    transition: background-color 0.15s;
   }
 
-  /* Screenshot buttons */
-  .screenshot-btn {
-    display: block;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    background: none;
-    border: none;
-    cursor: pointer;
+  .button:hover {
+    background: var(--color-accent-muted);
+  }
+
+  .actions a:not(.button),
+  .links a,
+  dd a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* The app, with the same question answered by an assistant on top of it. */
+  .hero {
     position: relative;
   }
 
-  .screenshot-btn + .screenshot-btn {
-    margin-top: 3rem;
+  .over {
+    margin-top: 1rem;
   }
 
-  /* Screenshots grid */
-  .screenshots-grid {
+  figcaption {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+
+  section {
+    margin-top: 8rem;
+  }
+
+  h2 {
+    text-wrap: balance;
+  }
+
+  .split p,
+  .split h3 {
+    margin-top: 1rem;
+  }
+
+  .split p {
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  .split :global(.chat p) {
+    margin-top: 0;
+    color: var(--color-text);
+    font-size: inherit;
+  }
+
+  .split h3 {
+    margin-top: 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-text-muted);
+  }
+
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.375rem;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .names a {
+    color: var(--color-text);
+  }
+
+  .names a:hover {
+    color: var(--color-accent);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .stack {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.25rem;
+    min-width: 0;
   }
 
-  @media (min-width: 768px) {
-    .screenshots-grid {
+  .code {
+    min-width: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  .code pre {
+    border-radius: 0;
+    padding: 1.25rem 1.5rem;
+    line-height: 1.6;
+  }
+
+  .code .out {
+    padding-top: 1rem;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    line-height: 1.25;
+  }
+
+  dl {
+    display: grid;
+    gap: 2.25rem 4rem;
+    margin-top: 2rem;
+  }
+
+  dt {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 900px) {
+    .over {
+      position: absolute;
+      right: -1.5rem;
+      top: 46%;
+      width: 25rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 4.5rem;
+      align-items: start;
+    }
+
+    dl {
       grid-template-columns: 1fr 1fr;
     }
   }
 
-  /* Screenshots stack - always stacked vertically */
-  .screenshots-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .screenshots-stack > .screenshot-btn {
-    margin: 0;
-    padding: 0;
-  }
-
-  .screenshots-stack .screenshot-video-wrapper {
-    width: 100%;
-  }
-
-  .screenshots-stack .screenshot-video {
-    width: 100%;
-    height: auto;
-  }
-
-  .screenshots-stack :global(img) {
-    width: 100%;
-    height: auto;
-  }
-
-  /* Query example */
-  .query-example {
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .query-code {
-    padding: 1.5rem;
-    border-bottom: 1px solid var(--color-border);
-    overflow-x: auto;
-  }
-
-  .query-code pre {
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--color-text);
-  }
-
-  .query-code code {
-    font-family: inherit;
-  }
-
-  .sql-keyword {
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-
-  .sql-func {
-    color: #a78bfa;
-  }
-
-  :root.dark .sql-func {
-    color: #c4b5fd;
-  }
-
-  .query-results {
-    padding: 1rem 1.5rem;
-    overflow-x: auto;
-  }
-
-  .query-results table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-
-  .query-results th,
-  .query-results td {
-    padding: 0.5rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .query-results th {
-    font-weight: 600;
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .query-results td {
-    color: var(--color-text);
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  }
-
-  .query-results tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  .query-results tbody tr:nth-child(6) td { /* Friday row */
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-
-  .query-caption {
-    padding: 1rem 1.5rem;
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    font-style: italic;
-    text-align: center;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-bg);
-  }
-
-  .screenshot-btn :global(img) {
-    width: 100%;
-    height: auto;
-    transition: transform 0.2s ease;
-    vertical-align: top;
-  }
-
-  .screenshot-btn .screenshot-video-wrapper {
-    vertical-align: top;
-  }
-
-  .screenshot-hint {
-    display: none;
-    position: absolute;
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 0.875rem;
-  }
-
-  @media (max-width: 768px) {
-    .screenshot-hint {
-      display: block;
+  @media (max-width: 640px) {
+    header {
+      padding: 2.5rem 0;
     }
-  }
 
-  /* Lightbox */
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(0, 0, 0, 0.9);
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-  }
+    .lede {
+      font-size: 1.125rem;
+    }
 
-  .lightbox.active {
-    display: flex;
-  }
+    section {
+      margin-top: 5rem;
+    }
 
-  .lightbox-img,
-  .lightbox-video {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
-  }
+    .split > :last-child {
+      margin-top: 2rem;
+    }
 
-  .lightbox-img { display: block; }
-  .lightbox-video { display: none; }
-  .lightbox.video-mode .lightbox-img { display: none; }
-  .lightbox.video-mode .lightbox-video { display: block; }
-
-  .lightbox-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: white;
-    font-size: 2rem;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-  }
-
-  .lightbox-close:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
-
-  /* Themed video */
-  .screenshot-video-wrapper {
-    position: relative;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  }
-
-  .screenshot-video {
-    width: 100%;
-    height: auto;
-    display: block;
-    margin: 0;
-    padding: 0;
-  }
-
-  .video-light { display: block; }
-  .video-dark { display: none; }
-  :root.dark .video-light { display: none; }
-  :root.dark .video-dark { display: block; }
-
-  /* Ensure video button aligns with image button */
-  .video-btn .screenshot-video-wrapper {
-    margin: 0;
-  }
-
-  .screenshot-placeholder {
-    background: var(--color-bg-secondary);
-    border: 2px dashed var(--color-border);
-    border-radius: 8px;
-    padding: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 350px;
-  }
-
-  .screenshot-placeholder-small {
-    min-height: 200px;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .screenshot-placeholder-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    max-width: 600px;
-  }
-
-  .screenshot-label {
-    color: var(--color-text-muted);
-    font-size: 14px;
-    font-style: italic;
-  }
-
-  .screenshot-description {
-    color: var(--color-text-muted);
-    font-size: 13px;
-    margin: 0;
-  }
-
-  .screenshot-query {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 1rem;
-    font-size: 12px;
-    text-align: left;
-    color: var(--color-text);
-    overflow-x: auto;
-    width: 100%;
-  }
-
-  .screenshot-note {
-    color: var(--color-text-muted);
-    font-size: 12px;
-    margin: 0;
-    font-style: italic;
-  }
-
-  /* Plugins Grid */
-  .plugins-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-  }
-
-  .plugin-card {
-    display: block;
-    text-decoration: none;
-    padding: 1.25rem;
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .plugin-card:hover {
-    border-color: var(--color-accent);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  }
-
-  .plugin-card-title {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: var(--color-text);
-  }
-
-  .plugin-card-description {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    line-height: 1.5;
-  }
-
-  .plugin-card.coming-soon {
-    border-style: dashed;
-    opacity: 0.7;
-    cursor: default;
-  }
-
-  .plugin-card.coming-soon:hover {
-    border-color: var(--color-border);
-    box-shadow: none;
-  }
-
-  .plugin-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .plugin-card-header .plugin-card-title {
-    margin-bottom: 0;
-  }
-
-  .coming-soon-badge {
-    display: inline-block;
-    padding: 0.125rem 0.375rem;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 3px;
-    font-size: 0.625rem;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    flex-shrink: 0;
+    .code pre {
+      padding: 1rem;
+      font-size: 0.8125rem;
+    }
   }
 </style>
-
-<script>
-  // Lightbox functionality
-  const lightbox = document.getElementById('screenshot-lightbox');
-  const lightboxImg = lightbox?.querySelector('.lightbox-img') as HTMLImageElement;
-  const lightboxVideo = lightbox?.querySelector('.lightbox-video') as HTMLVideoElement;
-  const lightboxVideoSource = lightboxVideo?.querySelector('source') as HTMLSourceElement;
-  const lightboxClose = lightbox?.querySelector('.lightbox-close');
-  const screenshotBtns = document.querySelectorAll('.screenshot-btn');
-
-  function openImageLightbox(lightSrc: string, darkSrc: string) {
-    if (!lightbox || !lightboxImg) return;
-    const isDark = document.documentElement.classList.contains('dark');
-    lightboxImg.src = isDark ? darkSrc : lightSrc;
-    lightbox.classList.remove('video-mode');
-    lightbox.classList.add('active');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function openVideoLightbox(lightSrc: string, darkSrc: string) {
-    if (!lightbox || !lightboxVideo || !lightboxVideoSource) return;
-    const isDark = document.documentElement.classList.contains('dark');
-    lightboxVideoSource.src = isDark ? darkSrc : lightSrc;
-    lightboxVideo.load();
-    lightboxVideo.play();
-    lightbox.classList.add('video-mode', 'active');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.classList.remove('active', 'video-mode');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (lightboxVideo) {
-      lightboxVideo.pause();
-    }
-  }
-
-  screenshotBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const videoLight = btn.getAttribute('data-video-light');
-      const videoDark = btn.getAttribute('data-video-dark');
-
-      if (videoLight && videoDark) {
-        openVideoLightbox(videoLight, videoDark);
-      } else {
-        const light = btn.getAttribute('data-light') || '';
-        const dark = btn.getAttribute('data-dark') || '';
-        openImageLightbox(light, dark);
-      }
-    });
-  });
-
-  lightboxClose?.addEventListener('click', closeLightbox);
-  lightbox?.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeLightbox();
-  });
-</script>

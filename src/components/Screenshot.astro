@@ -1,0 +1,55 @@
+---
+/**
+ * App screenshot with light and dark versions. Clicking it opens the full window
+ * in a popup (see Lightbox.astro).
+ *
+ * Files live in public/screenshots:
+ *   {name}-{light|dark}.webp        the whole window
+ *   {name}-{light|dark}-crop.webp   the part worth reading at small sizes
+ *
+ * Phones always get the crop. Pass `crop` to use it at every size.
+ */
+interface Props {
+  name: string;
+  alt: string;
+  crop?: boolean;
+  eager?: boolean;
+  /** Height of the cropped version, which is always 1200 wide. */
+  height?: number;
+}
+
+const { name, alt, crop = false, eager = false, height = 811 } = Astro.props;
+---
+
+{["light", "dark"].map((theme) => {
+  const full = `/screenshots/${name}-${theme}.webp`;
+  const cropped = `/screenshots/${name}-${theme}-crop.webp`;
+  return (
+    <a href={full} class={`img-${theme}`} data-lightbox>
+      <picture>
+        {!crop && <source media="(max-width: 640px)" srcset={cropped} />}
+        <img
+          src={crop ? cropped : full}
+          alt={alt}
+          width={crop ? 1200 : 2000}
+          height={crop ? height : 1255}
+          loading={eager ? "eager" : "lazy"}
+        />
+      </picture>
+    </a>
+  );
+})}
+
+<style>
+  a {
+    cursor: zoom-in;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--color-border), 0 18px 40px -18px rgb(0 0 0 / 0.35);
+  }
+</style>
