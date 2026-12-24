@@ -1,0 +1,74 @@
+---
+/** A short exchange with an assistant. `ask` is what the person typed; the slot is the reply. */
+interface Props {
+  ask: string;
+  who?: string;
+}
+const { ask, who = "Claude" } = Astro.props;
+---
+
+<div class="chat">
+  <p class="ask"><span class="sr-only">You: </span>{ask}</p>
+  <div class="reply">
+    <span class="who">{who}</span>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .chat {
+    padding: 1.125rem 1.25rem 1.25rem;
+    border-radius: 12px;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 1px var(--color-border), 0 18px 40px -18px rgb(0 0 0 / 0.45);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .ask {
+    width: fit-content;
+    max-width: 85%;
+    margin-left: auto;
+    padding: 0.5rem 0.875rem;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--color-bg-tertiary);
+  }
+
+  .reply {
+    margin-top: 0.875rem;
+  }
+
+  .who {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .reply :global(p + p),
+  .reply :global(table) {
+    margin-top: 0.625rem;
+  }
+
+  .reply :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .reply :global(td) {
+    padding: 0.3rem 0.75rem 0.3rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .reply :global(td:last-child) {
+    padding-right: 0;
+    text-align: right;
+    color: var(--color-text-muted);
+  }
+
+  .reply :global(table + p) {
+    margin-top: 0.75rem;
+  }
+</style>

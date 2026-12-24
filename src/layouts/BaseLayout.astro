@@ -98,7 +98,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
   </head>
   <body class="antialiased">
     <nav class="fixed top-0 left-0 right-0 z-50 bg-[var(--color-bg)]/80 backdrop-blur-sm border-b border-[var(--color-border)]">
-      <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <a href="/" class="flex items-center gap-2 text-[var(--color-text)] font-semibold text-lg hover:opacity-80">
           <!-- Light theme logo -->
           <svg class="w-6 h-6 logo-light" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -117,14 +117,12 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
 
         <!-- Desktop navigation -->
         <div class="hidden md:flex items-center gap-6 text-sm">
-          <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Agents</a>
+          <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Plugins</a>
           <a href="/integrations" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Bank Sync</a>
           <a href="/pricing" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Pricing</a>
           <a href="/blog" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Blog</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Docs</a>
-          <a href="https://github.com/treeline-money/treeline" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">GitHub</a>
-          <a href="https://discord.gg/EcNvBnSft5" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)]">Discord</a>
           <a href="/download" class="px-3 py-1.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors">Download</a>
           <button
             id="theme-toggle"
@@ -172,14 +170,12 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
       <!-- Mobile menu dropdown -->
       <div id="mobile-menu" class="mobile-menu md:hidden">
         <div class="max-w-4xl mx-auto px-6 py-4 flex flex-col gap-4">
-          <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Agents</a>
+          <a href="/agents" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Connect your AI</a>
           <a href="/plugins" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Plugins</a>
           <a href="/integrations" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Bank Sync</a>
           <a href="/pricing" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Pricing</a>
           <a href="/blog" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Blog</a>
           <a href="https://docs.treeline.money" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Docs</a>
-          <a href="https://github.com/treeline-money/treeline" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">GitHub</a>
-          <a href="https://discord.gg/EcNvBnSft5" class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] py-2">Discord</a>
           <a href="/download" class="px-4 py-2.5 bg-[var(--color-accent)] text-white text-sm font-medium rounded-md hover:bg-[var(--color-accent-muted)] transition-colors text-center">Download</a>
         </div>
       </div>
@@ -190,7 +186,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://treeline.money");
     </main>
 
     <footer class="border-t border-[var(--color-border)] mt-24">
-      <div class="max-w-4xl mx-auto px-6 py-12">
+      <div class="max-w-6xl mx-auto px-6 py-12">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div>
             <p class="text-[var(--color-text-muted)] text-sm">

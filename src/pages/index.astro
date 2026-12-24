@@ -1,157 +1,206 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Screenshot from "../components/Screenshot.astro";
+import Chat from "../components/Chat.astro";
+
+const local = [
+  ["Claude Desktop", "claude-desktop"],
+  ["Claude Code", "claude-code"],
+  ["Codex", "codex"],
+  ["Cursor", "cursor"],
+  ["VS Code", "vs-code"],
+  ["OpenClaw", "openclaw"],
+];
+const remote = [
+  ["Claude", "claude"],
+  ["ChatGPT", "chatgpt"],
+  ["Gemini", "gemini"],
+  ["Muse", "muse"],
+];
+
+const python = `import duckdb
+
+db = duckdb.connect("treeline.duckdb", read_only=True)
+db.sql("""
+    SELECT sum(balance) AS net_worth
+    FROM (SELECT arg_max(balance, snapshot_time) AS balance
+          FROM balance_snapshots
+          GROUP BY account_id)
+""")`;
+const output = `┌───────────────┐
+│   net_worth   │
+├───────────────┤
+│     159780.60 │
+└───────────────┘`;
 ---
 
 <BaseLayout
-  title="Treeline — Open Source Personal Finance App"
-  description="Personal finance you can build on. Your accounts, transactions, and investments in one database file you own. Free and open source for Mac, Windows, and Linux."
+  title="Treeline: your finances in a database you own"
+  description="An open source personal finance app that keeps your accounts, transactions, and investments in one file on your computer. Use the app, ask Claude or ChatGPT about it, or build on it."
 >
   <div class="home">
-    <header class="hero">
-      <h1>Personal finance you can build on.</h1>
+    <header>
+      <h1>Your finances, in a database you own.</h1>
       <p class="lede">
-        Treeline keeps your accounts, transactions, and investments in one database file that belongs to you.
-        Use the app as it comes, or have your AI agent build the part that's missing.
+        Treeline brings in your accounts, transactions, and investments and keeps them in one file on your computer.
+        Look at it in the app, ask your AI about it, or build something on it.
       </p>
       <div class="actions">
         <a href="/download" class="button px-5">Download</a>
-        <span>Free and open source. Mac, Windows, and Linux.</span>
+        <a href="/agents">Connect your AI</a>
+        <span class="note">Free and open source, for Mac, Windows, and Linux</span>
       </div>
     </header>
 
-    <div class="wide">
+    <figure class="hero">
       <Screenshot
         name="net-worth"
-        alt="The net worth view in Treeline, with a one-year chart and a breakdown of assets and liabilities"
+        alt="Net worth in the Treeline app: $159,780.60, up $48,937.70 over the past year"
         eager
       />
-    </div>
+      <div class="over">
+        <Chat ask="How did I do this year?">
+          <p>
+            You're up <strong>$48,937.70</strong>, to <strong>$159,780.60</strong>. Most of that is retirement
+            (+$27.6K), then investments (+$11.9K) and your emergency fund (+$9.0K).
+          </p>
+          <p>Your credit cards are $283 higher than a year ago.</p>
+        </Chat>
+      </div>
+      <figcaption>The app and Claude agree because they're reading the same file. Shown with sample data.</figcaption>
+    </figure>
 
-    <section class="why">
-      <p>
-        I kept a spreadsheet for years, and I had it exactly how I wanted it. Then I had kids, and typing in every
-        transaction wasn't worth it anymore. The apps I tried were convenient, but each one had its own opinion
-        about how I was supposed to see my money.
-      </p>
-      <p>
-        I just wanted my data on my computer, kept up to date, so I could build whatever I wanted on top of it.
-        So I built Treeline.
-      </p>
-      <p class="byline">
-        Zack Schrag · <a href="/blog/manifesto">Read the whole story</a>
-      </p>
+    <section class="split">
+      <div>
+        <h2>Works with the AI you already use</h2>
+        <p>
+          Treeline doesn't come with a chatbot. You connect your own, and it can do more than answer questions:
+          tag things, fix a mistake, pull in the latest from your bank.
+        </p>
+        <h3>On your computer</h3>
+        <ul class="names">
+          {local.map(([name, id]) => <li><a href={`/agents#${id}`}>{name}</a></li>)}
+        </ul>
+        <h3>On your phone or the web, through a hub you run</h3>
+        <ul class="names">
+          {remote.map(([name, id]) => <li><a href={`/agents#${id}`}>{name}</a></li>)}
+        </ul>
+      </div>
+      <div class="stack">
+        <Chat ask="Tag whatever I haven't gotten to">
+          <p>Three were untagged. I matched how you've tagged these places before:</p>
+          <table>
+            <tbody>
+              <tr><td>Sweetgreen, $12.96</td><td>dining, food</td></tr>
+              <tr><td>Philz Coffee, $6.54</td><td>coffee, food</td></tr>
+              <tr><td>Trader Joe's, $76.25</td><td>groceries, food</td></tr>
+            </tbody>
+          </table>
+        </Chat>
+        <Screenshot
+          crop
+          name="transactions"
+          height={441}
+          alt="The transactions list in the Treeline app. Sweetgreen, Philz Coffee, and Trader Joe's are at the top with their new tags."
+        />
+      </div>
     </section>
 
-    <section>
-      <h2>Start with the app</h2>
-      <p class="intro">
-        Connect your banks through <a href="/integrations">SimpleFIN or Lunch Flow</a>, or import a CSV.
-        Then tag things in whatever way makes sense to you.
-      </p>
-      <div class="pair wide">
-        <figure>
-          <Screenshot crop name="transactions" alt="The transactions list in Treeline, with tags on each row and suggested tags on the right" />
-          <figcaption>Tag from the keyboard. Rules handle the ones you see every month.</figcaption>
-        </figure>
-        <figure>
-          <Screenshot crop name="budget" alt="The budget view in Treeline, comparing planned and actual spending by category" />
-          <figcaption>Budgets are built from your tags, and can roll over from month to month.</figcaption>
-        </figure>
+    <section class="split">
+      <div>
+        <h2>Add only what you need</h2>
+        <p>
+          The budget is a plugin. So are net worth, savings goals, subscriptions, cash flow, and emergency fund.
+          Install the ones you'll use and skip the rest.
+        </p>
+        <p>
+          If you want something nobody has made yet, you can make it with the same tools. Write it yourself, or
+          describe it to a coding agent like Claude Code.
+        </p>
+        <p class="links">
+          <a href="/plugins">See the plugins</a>
+          <a href="https://docs.treeline.money/plugins/creating-plugins/">Make your own</a>
+        </p>
+      </div>
+      <div>
+        <Screenshot
+          crop
+          name="budget"
+          alt="The budget plugin in Treeline, comparing planned and actual spending by category"
+        />
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>It's just a file</h2>
+        <p>
+          You don't need Treeline to read your own data. It's a regular DuckDB database, so Python, R, or a notebook
+          can open it directly.
+        </p>
+        <p>
+          Copy it, back it up, encrypt it, or move it to another computer. If you stop using Treeline, you still have
+          everything.
+        </p>
+        <p class="links">
+          <a href="https://docs.treeline.money/reference/database-schema/">What's in the file</a>
+        </p>
+      </div>
+      <div class="code">
+        <pre><code>{python}</code></pre>
+        <pre class="out"><code>{output}</code></pre>
       </div>
     </section>
 
     <section>
-      <h2>Then add what's missing</h2>
-      <p class="intro">
-        Say you're wondering whether you could take a year off. Most finance apps don't
-        have a screen for that, so ask for one:
-      </p>
-      <blockquote>
-        Build me a Treeline plugin that shows what happens to my net worth if I take a year off work.
-        Use what I really earn and spend, and let me change which year.
-      </blockquote>
-      <figure class="wide">
-        <Screenshot
-          name="year-off"
-          alt="A plugin called Year Off running in Treeline. It compares net worth in December 2031 if you keep working, $473,039, with taking 2028 off, $356,609."
-        />
-        <figcaption>
-          Claude wrote this one, and it's running here on sample data. It worked out monthly income and spending from
-          the transactions and skipped card payments and transfers, so nothing is counted twice.
-        </figcaption>
-      </figure>
-
-      <dl class="ways">
+      <h2>Good to know</h2>
+      <dl>
         <div>
-          <dt>Use an agent</dt>
+          <dt>What does it cost?</dt>
           <dd>
-            <p>
-              Claude, Gemini, Cursor, and anything else that supports MCP can read your data, tag transactions, and
-              run a sync. A coding agent like Claude Code can build plugins too. To connect it:
-            </p>
-            <pre><code>claude mcp add treeline -- tl mcp</code></pre>
-            <a href="/agents">Connect an agent</a>
+            Treeline is free. If you want your banks to sync on their own, that runs through
+            <a href="/integrations">SimpleFIN or Lunch Flow</a>, from about $1.50 a month. Importing CSV files costs
+            nothing.
           </dd>
         </div>
         <div>
-          <dt>Write a plugin</dt>
+          <dt>Will it work with my bank?</dt>
           <dd>
-            <p>
-              The budget and net worth screens above are plugins. So are savings goals, subscriptions, cash flow, and
-              emergency fund. Yours works the same way they do.
-            </p>
-            <pre><code>tl plugin new year-off</code></pre>
-            <a href="/plugins">Browse plugins</a>
-            <a href="https://docs.treeline.money/plugins/creating-plugins/">Plugin docs</a>
+            SimpleFIN covers most banks in the US and Canada. Lunch Flow also covers the UK, EU, Brazil, and parts of
+            Asia. For anything else, use a CSV.
           </dd>
         </div>
         <div>
-          <dt>Query it yourself</dt>
+          <dt>What does the AI see?</dt>
           <dd>
-            <p>
-              There's a SQL editor in the app and a command line tool. Or leave Treeline out of it and open the file
-              from Python, R, or anything else that reads DuckDB.
-            </p>
-            <pre><code>duckdb ~/.treeline/treeline.duckdb</code></pre>
-            <a href="https://docs.treeline.money/reference/database-schema/">Database schema</a>
+            Whatever it looks up to answer you. With Claude that goes to Anthropic, with ChatGPT it goes to OpenAI. If
+            you'd rather it went nowhere, use a local model or skip the AI.
+          </dd>
+        </div>
+        <div>
+          <dt>Can I use it on my phone?</dt>
+          <dd>
+            There's no phone app. You can ask your AI from your phone if you run a
+            <a href="https://docs.treeline.money/remote-access/">hub</a>, which is your own copy of Treeline on a
+            server. Hubs are still experimental.
+          </dd>
+        </div>
+        <div>
+          <dt>Do I need an account?</dt>
+          <dd>No. There's nothing to sign up for, and your data is never sent to Treeline.</dd>
+        </div>
+        <div>
+          <dt>Is it finished?</dt>
+          <dd>
+            It's in beta, so keep a backup. If something breaks, tell us on
+            <a href="https://discord.gg/EcNvBnSft5">Discord</a> or
+            <a href="https://github.com/treeline-money/treeline/issues">GitHub</a>.
           </dd>
         </div>
       </dl>
-    </section>
-
-    <section>
-      <h2>It's your file</h2>
-      <div class="prose-block">
-        <p>
-          There's no account to create, and your data is never sent to Treeline. Everything is in a
-          DuckDB file on your computer that you can copy, back up, or encrypt. If Treeline disappeared tomorrow, you'd still have all of it. Obsidian works this
-          way for notes, and it's a big part of where the idea came from.
-        </p>
-        <p>
-          If you connect a cloud AI like Claude, whatever it looks up goes to the company that runs it. The rest of the
-          file stays where it is. With a local model, or no AI at all, nothing is sent.
-        </p>
-        <p>
-          You can also run Treeline on a server of your own, to reach it from your phone or from ChatGPT. That part is
-          still experimental. <a href="https://docs.treeline.money/remote-access/">How that works</a>
-        </p>
-      </div>
-    </section>
-
-    <section class="end">
-      <h2>Try it</h2>
-      <div class="prose-block">
-        <p>
-          Treeline is free. Bank sync is optional, and starts at about $1.50 a month paid straight to the sync service. It's still in beta, so keep a backup.
-        </p>
-      </div>
-      <div class="actions">
+      <div class="actions end">
         <a href="/download" class="button px-5">Download</a>
-        <span>
-          <a href="https://github.com/treeline-money/treeline">Source on GitHub</a>
-          <a href="https://discord.gg/EcNvBnSft5">Questions on Discord</a>
-        </span>
+        <a href="/blog/manifesto">Why I built this</a>
       </div>
     </section>
   </div>
@@ -159,35 +208,28 @@ import Screenshot from "../components/Screenshot.astro";
 
 <style>
   .home {
-    --measure: 40rem;
-    max-width: 56rem;
+    max-width: 72rem;
     margin: 0 auto;
     padding: 0 1.5rem;
   }
 
-  /* Screenshots run a little wider than the text on big screens. */
-  .wide {
-    width: min(70rem, 100vw - 3rem);
-    margin-left: 50%;
-    transform: translateX(-50%);
+  header {
+    padding: 3.5rem 0 3rem;
   }
 
-  .hero {
-    padding: 4.5rem 0 3.5rem;
-  }
-
-  .hero h1 {
-    max-width: 13em;
+  h1 {
+    font-size: clamp(2.5rem, 5.4vw, 3.875rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
     text-wrap: balance;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
   }
 
   .lede {
-    max-width: var(--measure);
-    margin-top: 1.5rem;
+    max-width: 45rem;
+    margin-top: 1.25rem;
     font-size: 1.25rem;
-    line-height: 1.6;
+    line-height: 1.55;
+    text-wrap: pretty;
     color: var(--color-text-muted);
   }
 
@@ -195,15 +237,17 @@ import Screenshot from "../components/Screenshot.astro";
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.25rem;
-    margin-top: 2rem;
-    color: var(--color-text-muted);
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.75rem;
   }
 
-  .actions span {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+  .actions.end {
+    margin-top: 3.5rem;
+  }
+
+  .note {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
   }
 
   .button {
@@ -219,110 +263,149 @@ import Screenshot from "../components/Screenshot.astro";
     background: var(--color-accent-muted);
   }
 
-  section {
-    margin-top: 7rem;
-  }
-
-  .why {
-    max-width: 44rem;
-    font-size: 1.375rem;
-    line-height: 1.6;
-  }
-
-  .why p + p {
-    margin-top: 1.25rem;
-  }
-
-  .why .byline {
-    font-size: 1rem;
-    color: var(--color-text-muted);
-  }
-
-  .intro,
-  .prose-block {
-    max-width: var(--measure);
-    margin-top: 0.75rem;
-    font-size: 1.125rem;
-    color: var(--color-text-muted);
-  }
-
-  .prose-block p + p {
-    margin-top: 1.25rem;
-  }
-
-  .home p a,
-  .ways a,
-  .end span a {
+  .actions a:not(.button),
+  .links a,
+  dd a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    margin-top: 2.5rem;
+  /* The app, with the same question answered by an assistant on top of it. */
+  .hero {
+    position: relative;
+  }
+
+  .over {
+    margin-top: 1rem;
   }
 
   figcaption {
-    max-width: var(--measure);
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     font-size: 0.9375rem;
-    line-height: 1.55;
     color: var(--color-text-muted);
   }
 
-  /* Line the caption up with the text column, not the wider screenshot. */
-  figure.wide figcaption {
-    margin-left: max(0px, (100% - 53rem) / 2);
+  section {
+    margin-top: 8rem;
   }
 
-  blockquote {
-    max-width: var(--measure);
-    margin: 1.75rem 0 2.5rem;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--color-accent);
-    font-size: 1.25rem;
-    line-height: 1.55;
+  h2 {
+    text-wrap: balance;
   }
 
-  .ways {
-    margin-top: 4rem;
-    border-bottom: 1px solid var(--color-border);
+  .split p,
+  .split h3 {
+    margin-top: 1rem;
   }
 
-  .ways > div {
-    display: grid;
-    grid-template-columns: 13rem 1fr;
-    gap: 0.5rem 2rem;
-    padding: 1.75rem 0;
-    border-top: 1px solid var(--color-border);
+  .split p {
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
   }
 
-  .ways dt {
-    font-size: 1.125rem;
+  .split :global(.chat p) {
+    margin-top: 0;
+    color: var(--color-text);
+    font-size: inherit;
+  }
+
+  .split h3 {
+    margin-top: 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-text-muted);
+  }
+
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.375rem;
+    font-size: 1.1875rem;
     font-weight: 600;
   }
 
-  .ways dd {
-    min-width: 0;
-    color: var(--color-text-muted);
-  }
-
-  .ways pre {
-    margin: 0.875rem 0;
-    padding: 0.625rem 0.875rem;
+  .names a {
     color: var(--color-text);
   }
 
-  .ways a + a {
-    margin-left: 1.25rem;
+  .names a:hover {
+    color: var(--color-accent);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .stack {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .code {
+    min-width: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  .code pre {
+    border-radius: 0;
+    padding: 1.25rem 1.5rem;
+    line-height: 1.6;
+  }
+
+  .code .out {
+    padding-top: 1rem;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    line-height: 1.25;
+  }
+
+  dl {
+    display: grid;
+    gap: 2.25rem 4rem;
+    margin-top: 2rem;
+  }
+
+  dt {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 900px) {
+    .over {
+      position: absolute;
+      right: -1.5rem;
+      top: 46%;
+      width: 25rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 4.5rem;
+      align-items: start;
+    }
+
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   @media (max-width: 640px) {
-    .hero {
-      padding: 2.5rem 0 2.5rem;
+    header {
+      padding: 2.5rem 0;
     }
 
     .lede {
@@ -330,16 +413,16 @@ import Screenshot from "../components/Screenshot.astro";
     }
 
     section {
-      margin-top: 4.5rem;
+      margin-top: 5rem;
     }
 
-    .why {
-      font-size: 1.1875rem;
+    .split > :last-child {
+      margin-top: 2rem;
     }
 
-    .pair,
-    .ways > div {
-      grid-template-columns: 1fr;
+    .code pre {
+      padding: 1rem;
+      font-size: 0.8125rem;
     }
   }
 </style>
