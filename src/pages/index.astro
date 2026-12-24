@@ -71,7 +71,7 @@ const output = `┌───────────────┐
       <figcaption>The app and Claude agree because they're reading the same file. Shown with sample data.</figcaption>
     </figure>
 
-    <section class="split">
+    <section class="split" id="ai-agents">
       <div>
         <h2>Works with the AI you already use</h2>
         <p>
@@ -87,7 +87,7 @@ const output = `┌───────────────┐
           {remote.map(([name, id]) => <li><a href={`/agents#${id}`}>{name}</a></li>)}
         </ul>
       </div>
-      <div class="stack">
+      <div class="stack" id="how-agent-works">
         <Chat ask="Tag whatever I haven't gotten to">
           <p>Three were untagged. I matched how you've tagged these places before:</p>
           <table>
@@ -107,7 +107,7 @@ const output = `┌───────────────┐
       </div>
     </section>
 
-    <section class="split">
+    <section class="split" id="plugins">
       <div>
         <h2>Add only what you need</h2>
         <p>
