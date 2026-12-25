@@ -66,11 +66,12 @@ detect_platform() {
 }
 
 # Get latest release version
+# GitHub sends this either over many lines or all on one, so only match the field itself
 get_latest_version() {
     if command -v curl &> /dev/null; then
-        VERSION=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        VERSION=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
     elif command -v wget &> /dev/null; then
-        VERSION=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        VERSION=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
     else
         echo -e "${RED}Error: curl or wget is required${NC}"
         exit 1
