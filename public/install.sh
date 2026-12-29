@@ -29,7 +29,7 @@ detect_platform() {
                     ARTIFACT="tl-linux-x64"
                     ;;
                 *)
-                    echo -e "${RED}Error: Unsupported architecture: $ARCH${NC}"
+                    printf '%b\n' "${RED}Error: Unsupported architecture: $ARCH${NC}"
                     echo "Supported: x86_64"
                     exit 1
                     ;;
@@ -46,18 +46,18 @@ detect_platform() {
                     ARTIFACT="tl-macos-x64"
                     ;;
                 *)
-                    echo -e "${RED}Error: Unsupported architecture: $ARCH${NC}"
+                    printf '%b\n' "${RED}Error: Unsupported architecture: $ARCH${NC}"
                     exit 1
                     ;;
             esac
             ;;
         MINGW*|MSYS*|CYGWIN*)
-            echo -e "${YELLOW}For Windows, please use PowerShell:${NC}"
+            printf '%b\n' "${YELLOW}For Windows, please use PowerShell:${NC}"
             echo "  irm https://treeline.money/install.ps1 | iex"
             exit 1
             ;;
         *)
-            echo -e "${RED}Error: Unsupported operating system: $OS${NC}"
+            printf '%b\n' "${RED}Error: Unsupported operating system: $OS${NC}"
             echo "Supported: Linux, macOS"
             echo "For Windows, use: irm https://treeline.money/install.ps1 | iex"
             exit 1
@@ -68,24 +68,24 @@ detect_platform() {
 # Get latest release version
 # GitHub sends this either over many lines or all on one, so only match the field itself
 get_latest_version() {
-    if command -v curl &> /dev/null; then
+    if command -v curl > /dev/null 2>&1; then
         VERSION=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
-    elif command -v wget &> /dev/null; then
+    elif command -v wget > /dev/null 2>&1; then
         VERSION=$(wget -qO- "https://api.github.com/repos/$REPO/releases/latest" | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
     else
-        echo -e "${RED}Error: curl or wget is required${NC}"
+        printf '%b\n' "${RED}Error: curl or wget is required${NC}"
         exit 1
     fi
 
     if [ -z "$VERSION" ]; then
-        echo -e "${RED}Error: Could not determine latest version${NC}"
+        printf '%b\n' "${RED}Error: Could not determine latest version${NC}"
         exit 1
     fi
 }
 
 # Download and install
 install() {
-    echo -e "${GREEN}Installing Treeline CLI...${NC}"
+    printf '%b\n' "${GREEN}Installing Treeline CLI...${NC}"
     echo ""
 
     detect_platform
@@ -102,11 +102,11 @@ install() {
     # Download URL
     DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/$ARTIFACT"
 
-    echo -e "${YELLOW}Downloading...${NC}"
+    printf '%b\n' "${YELLOW}Downloading...${NC}"
 
     # Download to temp location first
     TMP_FILE=$(mktemp)
-    if command -v curl &> /dev/null; then
+    if command -v curl > /dev/null 2>&1; then
         curl -fsSL "$DOWNLOAD_URL" -o "$TMP_FILE"
     else
         wget -q "$DOWNLOAD_URL" -O "$TMP_FILE"
@@ -118,13 +118,13 @@ install() {
     mv "$TMP_FILE" "$INSTALL_DIR/$BINARY_NAME"
 
     echo ""
-    echo -e "${GREEN}Installed successfully to $INSTALL_DIR/$BINARY_NAME${NC}"
+    printf '%b\n' "${GREEN}Installed successfully to $INSTALL_DIR/$BINARY_NAME${NC}"
 
     # Add to PATH if not already there
     add_to_path
 
     echo ""
-    echo "Run 'tl --help' to get started."
+    echo "Run 'tl status' to get started."
 }
 
 # Add ~/.treeline/bin to PATH in shell config
@@ -157,21 +157,21 @@ add_to_path() {
 
     # Check if already in rc file
     if [ -f "$RC_FILE" ] && grep -q "/.treeline/bin" "$RC_FILE"; then
-        echo -e "${GREEN}PATH already configured in $RC_FILE${NC}"
+        printf '%b\n' "${GREEN}PATH already configured in $RC_FILE${NC}"
         return
     fi
 
     echo ""
-    echo -e "${YELLOW}Adding to PATH in $RC_FILE...${NC}"
+    printf '%b\n' "${YELLOW}Adding to PATH in $RC_FILE...${NC}"
 
     # Add to rc file
     echo "" >> "$RC_FILE"
     echo "# Treeline CLI" >> "$RC_FILE"
     echo "$PATH_ENTRY" >> "$RC_FILE"
 
-    echo -e "${GREEN}Added to PATH.${NC}"
+    printf '%b\n' "${GREEN}Added to PATH.${NC}"
     echo ""
-    echo -e "${YELLOW}To use 'tl' now, run:${NC}"
+    printf '%b\n' "${YELLOW}To use 'tl' now, run:${NC}"
     echo "  source $RC_FILE"
     echo ""
     echo "Or restart your terminal."
