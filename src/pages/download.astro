@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 // IMPORTANT: This version is updated by the /promote skill when releasing
 // Do not change manually - run /promote after testing a release candidate
-const VERSION = "26.12.2901";
+const VERSION = "26.12.2902";
 
 const baseUrl = `https://github.com/treeline-money/treeline/releases/download/${VERSION}`;
 const releasesPage = `https://github.com/treeline-money/treeline/releases/tag/${VERSION}`;
@@ -132,7 +132,7 @@ const releasesPage = `https://github.com/treeline-money/treeline/releases/tag/${
       <div class="mt-6 p-5 bg-[var(--color-bg-secondary)] rounded-lg border border-[var(--color-border)]">
         <h3 class="font-medium mb-2 text-sm">Installation notes</h3>
         <div class="text-sm text-[var(--color-text-muted)] space-y-1.5">
-          <p><strong>macOS:</strong> Open the .dmg, drag to Applications. On first run, right-click and select "Open" to bypass Gatekeeper.</p>
+          <p><strong>macOS:</strong> Open the .dmg and drag Treeline to Applications.</p>
           <p><strong>Windows:</strong> Run the installer. Click "More info" then "Run anyway" if SmartScreen warns.</p>
           <p><strong>Linux:</strong> Make the AppImage executable (<code class="bg-[var(--color-bg)] px-1 rounded">chmod +x</code>) and run it.</p>
         </div>
