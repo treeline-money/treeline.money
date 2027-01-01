@@ -3,6 +3,7 @@
   "redirects": [
     { "source": "/docs", "destination": "https://docs.treeline.money/", "permanent": true },
     { "source": "/docs/:path(.*)", "destination": "https://docs.treeline.money/:path", "permanent": true },
+    { "source": "/plugins/fire-calculator", "destination": "/plugins/plan", "permanent": true },
     { "source": "/screenshots/accounts-:theme(light|dark).png", "destination": "/screenshots/net-worth-:theme.webp", "permanent": true },
     { "source": "/screenshots/query-:theme(light|dark).png", "destination": "/screenshots/net-worth-:theme.webp", "permanent": true },
     { "source": "/screenshots/rules-:theme(light|dark).png", "destination": "/screenshots/transactions-:theme.webp", "permanent": true },

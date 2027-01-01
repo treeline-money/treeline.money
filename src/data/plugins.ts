@@ -32,17 +32,7 @@ try {
 }
 
 // Coming soon plugins (hardcoded until they have repos)
-const comingSoonPlugins: Plugin[] = [
-  {
-    id: 'fire-calculator',
-    name: 'FIRE Calculator',
-    description: 'Calculate your path to financial independence based on your actual spending and savings rate.',
-    author: 'Treeline',
-    repo: '',
-    featured: false,
-    status: 'coming-soon',
-  },
-];
+const comingSoonPlugins: Plugin[] = [];
 
 // Mark fetched plugins as available
 const availablePlugins = _plugins.map(p => ({ ...p, status: 'available' as const }));
